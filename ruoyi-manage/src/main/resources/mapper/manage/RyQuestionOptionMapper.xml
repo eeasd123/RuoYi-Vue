@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.manage.mapper.RyQuestionOptionMapper">
+
+    <resultMap type="RyQuestionOption" id="RyQuestionOptionResult">
+        <id     property="optionId"      column="option_id"      />
+        <result property="questionId"    column="question_id"    />
+        <result property="optionLabel"   column="option_label"   />
+        <result property="optionContent" column="option_content" />
+        <result property="isAnswer"      column="is_answer"      />
+        <result property="sort"          column="sort"           />
+    </resultMap>
+
+    <sql id="selectRyQuestionOptionVo">
+        select option_id, question_id, option_label, option_content, is_answer, sort
+        from ry_question_option
+    </sql>
+
+    <select id="selectByQuestionId" parameterType="Long" resultMap="RyQuestionOptionResult">
+        <include refid="selectRyQuestionOptionVo"/>
+        where question_id = #{questionId}
+        order by sort, option_id
+    </select>
+
+    <select id="selectByQuestionIds" resultMap="RyQuestionOptionResult">
+        <include refid="selectRyQuestionOptionVo"/>
+        where question_id in
+        <foreach item="questionId" collection="questionIds" open="(" separator="," close=")">#{questionId}</foreach>
+        order by question_id, sort, option_id
+    </select>
+
+    <insert id="insertBatch" parameterType="java.util.List">
+        insert into ry_question_option(question_id, option_label, option_content, is_answer, sort) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.questionId}, #{item.optionLabel}, #{item.optionContent}, #{item.isAnswer}, #{item.sort})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByQuestionId" parameterType="Long">
+        delete from ry_question_option where question_id = #{questionId}
+    </delete>
+
+    <delete id="deleteByQuestionIds">
+        delete from ry_question_option where question_id in
+        <foreach item="questionId" collection="questionIds" open="(" separator="," close=")">#{questionId}</foreach>
+    </delete>
+
+    <delete id="deleteByQuizIds" parameterType="Long">
+        delete from ry_question_option where question_id in (
+            select question_id from ry_question where quiz_id in
+            <foreach item="quizId" collection="array" open="(" separator="," close=")">#{quizId}</foreach>
+        )
+    </delete>
+</mapper>
